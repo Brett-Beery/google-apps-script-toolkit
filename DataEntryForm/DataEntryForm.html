@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 16px; font-size: 13px; }
+    label { display: block; margin-top: 10px; font-weight: bold; }
+    input, select, textarea { width: 100%; padding: 6px; margin-top: 4px; box-sizing: border-box; }
+    textarea { height: 60px; resize: vertical; }
+    .btn-row { margin-top: 16px; display: flex; gap: 8px; }
+    button { flex: 1; padding: 8px; cursor: pointer; }
+    #btnSubmit { background: #4285F4; color: white; border: none; }
+    #btnClear { background: #f1f1f1; border: 1px solid #ccc; }
+    #message { margin-top: 10px; color: green; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <label>ID</label>
+  <input type="text" id="id" disabled />
+
+  <label>Date</label>
+  <input type="text" id="date" disabled />
+
+  <label>Operator *</label>
+  <input type="text" id="operator" placeholder="Required" />
+
+  <label>Product *</label>
+  <input type="text" id="product" placeholder="Required" />
+
+  <label>Quantity *</label>
+  <input type="number" id="quantity" placeholder="Required" />
+
+  <label>Notes</label>
+  <textarea id="notes"></textarea>
+
+  <label>Status</label>
+  <select id="status">
+    <option>Pending</option>
+    <option>In Progress</option>
+    <option>Complete</option>
+    <option>On Hold</option>
+  </select>
+
+  <div class="btn-row">
+    <button id="btnSubmit" onclick="submitForm()">Submit</button>
+    <button id="btnClear" onclick="clearForm()">Clear</button>
+  </div>
+  <div id="message"></div>
+
+  <script>
+    window.onload = function() {
+      const today = new Date().toLocaleDateString('en-US');
+      document.getElementById('date').value = today;
+      google.script.run
+        .withSuccessHandler(id => document.getElementById('id').value = id)
+        .getNextID();
+    };
+
+    function submitForm() {
+      const operator = document.getElementById('operator').value.trim();
+      const product = document.getElementById('product').value.trim();
+      const quantity = document.getElementById('quantity').value.trim();
+
+      if (!operator) { alert('Operator is required.'); return; }
+      if (!product) { alert('Product is required.'); return; }
+      if (!quantity || isNaN(quantity)) { alert('Valid quantity is required.'); return; }
+
+      const data = {
+        id: document.getElementById('id').value,
+        date: document.getElementById('date').value,
+        operator,
+        product,
+        quantity,
+        notes: document.getElementById('notes').value,
+        status: document.getElementById('status').value
+      };
+
+      google.script.run
+        .withSuccessHandler(() => {
+          document.getElementById('message').textContent = 'Entry saved successfully!';
+          clearForm();
+        })
+        .submitEntry(data);
+    }
+
+    function clearForm() {
+      document.getElementById('operator').value = '';
+      document.getElementById('product').value = '';
+      document.getElementById('quantity').value = '';
+      document.getElementById('notes').value = '';
+      document.getElementById('status').value = 'Pending';
+      google.script.run
+        .withSuccessHandler(id => document.getElementById('id').value = id)
+        .getNextID();
+    }
+  </script>
+</body>
+</html>
